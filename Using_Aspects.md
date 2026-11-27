@@ -10,15 +10,15 @@ Let's assume that layered architecture is used in the backend Controller -> Serv
 We use Repository in order to call the rest api.
 
 - A common way to access data is doing like this :
-> Controller.getData(idData) -> Service.getData(idData) -> Repository.getData(idData)
-Or more layers are added
-> Controller.getData(idData) -> Factory.getData(idData) -> Service.getData(idData) -> Mapper.getData(idData) -> Repository.getData(idData)
+> Controller.getData(idData) -> Service.getData(idData) -> Repository.getData(idData)  
+Or more layers are added  
+> Controller.getData(idData) -> Factory.getData(idData) -> Service.getData(idData) -> Mapper.getData(idData) -> Repository.getData(idData)  
 > Controller.getLightData(idData) -> Factory.getData(idData) -> Service.getData(idData) -> Mapper.getData(idData) -> Repository.getData(idData)
 
 If we want to use the boolean in order to condition the response content having sub-sections, we'd need to add the boolean as a parameter through all layers.
 > Controller.getLightData(idData) -> Factory.getData(idData, boolean) -> Service.getData(idData, boolean) -> Mapper.getData(idData, boolean) -> Repository.getData(idData, boolean)
 
-In order to avoid passing the booelan parameter we can use Aspects.
+In order to avoid passing the boolean parameter we can use Aspects.
 Let's assume we have a clear separation between Domain and Infrastructure.
 
 - Create an annotation in the domain :
@@ -53,7 +53,6 @@ public class Factory {
 ```java
 package infrastructure;
 
-@Aspect
 @Component
 @RequestScope
 public class RequestContext {
@@ -78,7 +77,7 @@ package infrastructure;
 @Aspect
 @Component
 public class WithSubsectionAspect {
-  private final RequestContex requestContext;
+  private final RequestContext requestContext;
 
   @Before("@annotation(domain.WithSubsection)")
   void setWithSubsection() {
@@ -93,11 +92,11 @@ public class WithSubsectionAspect {
 package infrastructure;
 
 @Repository
-public class DataRepository {
+public class DataRepositoryImpl implements DataRepository {
   private final RequestContext requestContext;
   private final RestTemplate restTemplate
 
-  @Before("@annotation(domain.WithSubsection)")
+  @Override
   public Data getData(idData) {
     var withSubsection = requestContext.getByKey(RequestContext.withSubsectionKey)
     // Use restTemplate to call external api    
