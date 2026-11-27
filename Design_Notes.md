@@ -10,19 +10,45 @@ Example :
 > AssuranceSPI <- AssuranceWebAdapter  
 > Entity -> AssuranceSPI
 
+```java
+package domain;
+interface AssuranceSPI {
+  Assurance obtain(...);
+}
+
+package infrastructure;
+class AssuranceWebAdapter implements AssuranceSPI {
+  Assurance obtain() {
+    ...
+  }
+}
+
+package domain;
+class Entity {
+  private AssuranceSPI assurance;
+  public Entity(..., AssuranceSPI assurance,...) {
+    this.assurance = assurance;
+  }
+}
+```
+
+### Special Case
 Let's say that there is another functionality, CalculateEligibility. As it doesn't require external access, the Entity can call the class directly.
 
 ```java
+package domain;
 interface CalculateEligibilityData {
   Data getData();
 }
 
+package domain;
 class Entity implements CalculateEligibilityData {
   Data getData() {
     ...
   }
 }
 
+package domain;
 class CalculateEligibility {
   public static Resultat calculate(CalculateEligibilityData data) {
     ...
@@ -37,6 +63,7 @@ But what happens if CalculateEligibility turns into an interface and the impleme
 Entity sub-classes (EntityA, EntityB), CalculateEligibilityImplA, CalculateEligibilityImplB
 
 ```java
+package domain;
 interface CalculateEligibility {
   Resultat calculate(CalculateEligibilityData data) {
     ...
@@ -49,6 +76,7 @@ Two options are available:
 1. Use polymorphism
 
 ```java
+package domain;
 abstract class Entity implements CalculateEligibilityData {
   ...
   public Entity(...) {
@@ -58,6 +86,7 @@ abstract class Entity implements CalculateEligibilityData {
   protected abstract CalculateEligibility calculateurEligibilite();
 }
 
+package domain;
 class EntityA extends Entity {
   ...
   private static final CalculateEligibility CALC = new CalculateEligibilityImplA();
@@ -71,6 +100,7 @@ class EntityA extends Entity {
   }
 }
 
+package domain;
 class EntityB extends Entity {
   ...
   private static final CalculateEligibility CALC = new CalculateEligibilityImplB();
@@ -88,6 +118,7 @@ class EntityB extends Entity {
 2. By constructor injection
 
 ```java
+package domain;
 abstract class Entity implements CalculateEligibilityData {
   ...
   private final CalculateEligibility calc;
@@ -96,6 +127,7 @@ abstract class Entity implements CalculateEligibilityData {
   }
 }
 
+package domain;
 class EntityA extends Entity {
   ...
   public EntityA(...) {
@@ -103,6 +135,7 @@ class EntityA extends Entity {
   }
 }
 
+package domain;
 class EntityB extends Entity {
   ...
   public EntityB(...) {
