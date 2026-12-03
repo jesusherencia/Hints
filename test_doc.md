@@ -2,22 +2,37 @@ Example de diagramme avec mermaid :
 
 ```mermaid
 flowchart LR
-    Client["Client HTTP"] --> Controller["CardController<br/>Adaptateur REST"]
-    Controller --> App["CardApplicationService<br/>Transactions Spring"]
-    App --> API["CardApiPort<br/>Port d'entrée"]
-    API --> Domaine["CardDomainService<br/>Règles métier"]
+    Client["Client HTTP"]
+    DB[("Base de données")]
+    SF["Système SF via MQ"]
 
-    Domaine --> Cards["CardSpiPort"]
-    Domaine --> Transactions["TransactionSpiPort"]
-    Cards --> CardJpa["CardJpaAdapter"]
-    Transactions --> TransactionJpa["TransactionJpaAdapter"]
-    CardJpa --> DB[("Base de données")]
-    TransactionJpa --> DB
+    subgraph Infra["c3ph-infrastructure"]
+        Controller["CardController<br/>Adaptateur REST"]
+        CardJpa["CardJpaAdapter"]
+        TransactionJpa["TransactionJpaAdapter"]
+        Publisher["DomainEventPublisher"]
+        Spring["Événements Spring"]
+        Listener["DomainEventListener"]
+        MQ["NotificationMqAdapter"]
+    end
 
-    Domaine --> Publisher["DomainEventPublisher"]
-    Publisher --> Spring["Événements Spring"]
-    Spring --> Listener["DomainEventListener"]
-    Listener --> Notification["NotificationSpiPort"]
-    Notification --> MQ["NotificationMqAdapter"]
-    MQ --> SF["Système SF via MQ"]
+    subgraph Application["c3ph-application"]
+        App["CardApplicationService<br/>Transactions Spring"]
+    end
+
+    subgraph Domaine["c3ph-domain"]
+        API["CardApiPort<br/>Port d'entrée"]
+        Service["CardDomainService<br/>Règles métier"]
+        Cards["CardSpiPort"]
+        Transactions["TransactionSpiPort"]
+        Notification["NotificationSpiPort"]
+    end
+
+    Client --> Controller --> App --> API --> Service
+
+    Service --> Cards --> CardJpa --> DB
+    Service --> Transactions --> TransactionJpa --> DB
+
+    Service --> Publisher --> Spring --> Listener
+    Listener --> Notification --> MQ --> SF
 ```
