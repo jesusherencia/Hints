@@ -33,6 +33,12 @@ flowchart LR
             API["« interface »<br/>CardApiPort"]
         end
 
+        subgraph UseCases["usecase"]
+            Block["« interface »<br/>BlockCardUseCase"]
+            Unblock["« interface »<br/>UnBlockCardUseCase"]
+            Authorize["« interface »<br/>AuthorizeTransactionUseCase"]
+        end
+
         subgraph DomainSPI["port.spi"]
             Cards["« interface »<br/>CardSpiPort"]
             Transactions["« interface »<br/>TransactionSpiPort"]
@@ -44,6 +50,9 @@ flowchart LR
     Controller --> App
     App --> API
     Service -.->|implémente| API
+    API -.->|étend| Block
+    API -.->|étend| Unblock
+    API -.->|étend| Authorize
 
     Service --> Cards
     Service --> Transactions
