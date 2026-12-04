@@ -7,32 +7,46 @@ flowchart LR
     SF["Système SF via MQ"]
 
     subgraph Infra["c3ph-infrastructure"]
-        Controller["CardController<br/>Adaptateur REST"]
+        Controller["CardController"]
         CardJpa["CardJpaAdapter"]
         TransactionJpa["TransactionJpaAdapter"]
         Publisher["DomainEventPublisher"]
-        Spring["Événements Spring"]
+        Spring["ApplicationEventPublisher"]
         Listener["DomainEventListener"]
         MQ["NotificationMqAdapter"]
     end
 
     subgraph Application["c3ph-application"]
-        App["CardApplicationService<br/>Transactions Spring"]
+        App["CardApplicationService"]
     end
 
     subgraph Domaine["c3ph-domain"]
-        API["CardApiPort<br/>Port d'entrée"]
-        Service["CardDomainService<br/>Règles métier"]
-        Cards["CardSpiPort"]
-        Transactions["TransactionSpiPort"]
-        Notification["NotificationSpiPort"]
+        API["« interface »<br/>CardApiPort"]
+        Service["CardDomainService"]
+        Cards["« interface »<br/>CardSpiPort"]
+        Transactions["« interface »<br/>TransactionSpiPort"]
+        Notification["« interface »<br/>NotificationSpiPort"]
+        Consumer["Consumer&lt;DomainEvent&gt;<br/>Interface Java utilisée par le domaine"]
     end
 
-    Client --> Controller --> App --> API --> Service
+    Client --> Controller
+    Controller --> App
+    App --> API
+    Service -.->|implémente| API
 
-    Service --> Cards --> CardJpa --> DB
-    Service --> Transactions --> TransactionJpa --> DB
+    Service --> Cards
+    Service --> Transactions
+    Service --> Consumer
 
-    Service --> Publisher --> Spring --> Listener
-    Listener --> Notification --> MQ --> SF
+    CardJpa -.->|implémente| Cards
+    TransactionJpa -.->|implémente| Transactions
+    Publisher -.->|implémente| Consumer
+    MQ -.->|implémente| Notification
+
+    CardJpa --> DB
+    TransactionJpa --> DB
+    Publisher --> Spring
+    Spring ==>|diffuse après commit| Listener
+    Listener --> Notification
+    MQ --> SF
 ```
