@@ -5,15 +5,21 @@ flowchart LR
     Client["Client HTTP"]
     DB[("Base de données")]
     SF["Système SF via MQ"]
+    Consumer["« interface Java »<br/>Consumer&lt;DomainEvent&gt;"]
+    Spring["ApplicationEventPublisher<br/>(Spring)"]
 
     subgraph Infra["c3ph-infrastructure"]
-        Controller["CardController"]
-        CardJpa["CardJpaAdapter"]
-        TransactionJpa["TransactionJpaAdapter"]
-        Publisher["DomainEventPublisher"]
-        Spring["ApplicationEventPublisher"]
-        Listener["DomainEventListener"]
-        MQ["NotificationMqAdapter"]
+        subgraph InfraAPI["adapter.api"]
+            Controller["CardController"]
+            Listener["DomainEventListener"]
+        end
+
+        subgraph InfraSPI["adapter.spi"]
+            CardJpa["CardJpaAdapter"]
+            TransactionJpa["TransactionJpaAdapter"]
+            Publisher["DomainEventPublisher"]
+            MQ["NotificationMqAdapter"]
+        end
     end
 
     subgraph Application["c3ph-application"]
@@ -21,12 +27,17 @@ flowchart LR
     end
 
     subgraph Domaine["c3ph-domain"]
-        API["« interface »<br/>CardApiPort"]
         Service["CardDomainService"]
-        Cards["« interface »<br/>CardSpiPort"]
-        Transactions["« interface »<br/>TransactionSpiPort"]
-        Notification["« interface »<br/>NotificationSpiPort"]
-        Consumer["Consumer&lt;DomainEvent&gt;<br/>Interface Java utilisée par le domaine"]
+
+        subgraph DomainAPI["port.api"]
+            API["« interface »<br/>CardApiPort"]
+        end
+
+        subgraph DomainSPI["port.spi"]
+            Cards["« interface »<br/>CardSpiPort"]
+            Transactions["« interface »<br/>TransactionSpiPort"]
+            Notification["« interface »<br/>NotificationSpiPort"]
+        end
     end
 
     Client --> Controller
@@ -46,7 +57,7 @@ flowchart LR
     CardJpa --> DB
     TransactionJpa --> DB
     Publisher --> Spring
-    Spring ==>|diffuse après commit| Listener
+    Spring ==>|événement traité après commit| Listener
     Listener --> Notification
     MQ --> SF
 ```
