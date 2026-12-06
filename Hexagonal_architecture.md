@@ -73,6 +73,10 @@ flowchart LR
             Transactions["« interface »<br/>TransactionSpiPort"]
             Notification["« interface »<br/>NotificationSpiPort"]
         end
+
+        subgraph Events["event"]
+            DomainEvent["« interface »<br/>DomainEvent"]
+        end
     end
 
     Client --> Controller
@@ -98,6 +102,9 @@ flowchart LR
     Spring ==>|événement traité après commit| Listener
     Listener --> Notification
     MQ --> SF
+
+    Service --> DomainEvent
+    Publisher --> DomainEvent
 
     linkStyle 3,10,11,12,13 stroke:#006400,stroke-width:2px
     linkStyle 4,5,6 stroke:#00008b,stroke-width:2px
