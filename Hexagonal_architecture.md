@@ -4,25 +4,26 @@ Also known as Ports - Adapters architecture is an architectural pattern. It aims
 Preventing it by isolating the domain components from external components with the use of Ports and Adapters.
 
 - Basic illustration of it :
-<img width="2816" height="1536" alt="image" src="https://github.com/user-attachments/assets/b7808890-5576-4569-9f6e-681d2720d46c" />
+<img alt="image" style ="width: 60%" src="https://github.com/user-attachments/assets/b7808890-5576-4569-9f6e-681d2720d46c" />
 
-- Comparison with Clean Architecture :
-<img width="772" height="567" alt="image" src="https://github.com/user-attachments/assets/92ece089-5cb2-47f6-bfc5-26a8ad96b85f" />
+- Clean Architecture :
+<img alt="image" style ="width: 60%" src="https://github.com/user-attachments/assets/92ece089-5cb2-47f6-bfc5-26a8ad96b85f" />
 
 - And Onion Architecture :
-<img width="419" height="420" alt="image" src="https://github.com/user-attachments/assets/db7e77fe-e185-4a92-9fd6-bd151672a7bb" />
+<img alt="image" style ="width: 40%" src="https://github.com/user-attachments/assets/db7e77fe-e185-4a92-9fd6-bd151672a7bb" />
 
 We can obtain similarities between them :
 
-- Isolation of the domain component
-- All dependances goes from outside to inside (different from n-layers architecture, top to bottom)
+- Isolation of the business logic so that it remains independent from infrastructure concerns.
+- All dependances go from outside to inside (different from n-layers architecture, top to bottom)
 
 In which it differs :
 
-- Clean Architecture and Onion Architecture develop more the domain component by describing.
-- Clean Architecture focus on Use Cases and Entities
-- Onion Architecture focus on Application Services, Domain Services, Entities
-- Hexagonal Architecture focus on how to separate domain and infrastructure components by using the abstraction of Ports and Adapters
+- Clean Architecture and Onion Architecture develop more the business logic by describing more domain concepts or elements.
+- Clean Architecture focuses on Use Cases and Entities.
+- Onion Architecture focuses on Application Services, Domain Services, Entities.
+- Hexagonal Architecture focuses on how to separate domain logic and infrastructure components by using the abstraction of Ports and Adapters.
+- Hexagonal Architecture refers to notions of Primary (Driver) Adapter and Secondary (Driven) Adapter also known as API and SPI in references and implementations.
 
 # Example of Application Architecture following the Hexagonal Architecture
 
@@ -101,3 +102,7 @@ flowchart LR
     linkStyle 3,10,11,12,13 stroke:#006400,stroke-width:2px
     linkStyle 4,5,6 stroke:#00008b,stroke-width:2px
 ```
+
+> Note :  
+> In the case of SPI, Adapters implement the Ports. In the case of API, Adapters depend on the Ports.  
+> Ex: CardJpaAdapter implements CardSpiPort. CardController depends on CardApiPort
