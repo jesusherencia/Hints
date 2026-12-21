@@ -54,7 +54,7 @@ public class Factory {
 package infrastructure;
 
 @Component
-@RequestScope
+@RequestScope // This only works for web request scope, be sure that this is what is needed
 public class RequestContext {
   public static final String withSubsectionKey = "withSubsection";
   private final ConcurrentHashMap<String, String> context = new ConcurrentHashMap();
