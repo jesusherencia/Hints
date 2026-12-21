@@ -94,11 +94,11 @@ package infrastructure;
 @Repository
 public class DataRepositoryImpl implements DataRepository {
   private final RequestContext requestContext;
-  private final RestTemplate restTemplate
+  private final RestTemplate restTemplate;
 
   @Override
   public Data getData(idData) {
-    var withSubsection = requestContext.getByKey(RequestContext.withSubsectionKey)
+    var withSubsection = requestContext.getByKey(RequestContext.withSubsectionKey);
     // Use restTemplate to call external api    
     ...
   }
@@ -106,3 +106,101 @@ public class DataRepositoryImpl implements DataRepository {
 ```
 
 Note : we are doing this in a request scope, as we needed to condition by request. We can change scope if necessary.
+
+# Using Aspect (use of ThreadLocal)
+
+Let's say that instead of relaying on @RequestScope, we can relay on thread context. 
+In this example Adapters need to call external APIs, but extra headers will be necessary to be added for certain methods of the Adapter.
+For this I'll to set a value that will be only valid during the method lifecycle and the thread that runs it.
+
+In this example I'll do everything in the infrastructure package.
+
+```java
+package infrastructure;
+
+@Documented
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface InjectHeader {
+}
+```
+
+```java
+package infrastructure;
+
+@Component
+public class HeaderContext { // As what we need is a Singleton, other way to do it is to remove @Component and turn header variable into static
+  private final ThreadLocal<String> header = new ThreadLocal<>();
+
+  public void set(String headerValue) {
+      header.set(headerValue);
+  }
+
+  public String get() {
+      return header.get();
+  }
+
+  public void clear() {
+      header.remove();
+  }
+}
+```
+
+```java
+package infrastructure;
+
+@Aspect
+@Component
+public class HeaderContextAspect {
+  private final HeaderContext headerContext;
+
+  @Around("@annotation(InjectHeader)")
+  void setHeader() {
+    headerContext.set("headerValue");
+    try {
+        return joinPoint.proceed();
+    } finally {
+        headerContext.clear();
+    }
+  }
+}
+```
+
+```java
+package infrastructure;
+
+@Component
+public class DataAdapter implements DataPort {
+  private final ApiCaller caller;
+
+  @Override
+  @InjectHeader
+  public Data getData(idData) {
+    var data = caller.getByUrl("fix-url");
+    // Use restTemplate to call external api    
+    ...
+  }
+
+  @Override
+  public Data otherMethod(idData) {
+    ...
+  }
+}
+
+```
+
+```java
+package infrastructure;
+
+@Component
+public class ApiCaller {
+  public HeaderContext headerContext;
+
+  public Data getByUrl(String url) {
+    var headerValue = headerContext.get();
+    var headerKey = "X-Header-Example";
+    // call url with header
+    ...
+  }
+}
+```
