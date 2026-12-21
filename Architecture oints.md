@@ -115,3 +115,21 @@ flowchart LR
 > Note :  
 > In the case of SPI, Adapters implement the Ports. In the case of API, Adapters depend on the Ports.  
 > Ex: CardJpaAdapter implements CardSpiPort. CardController (Adapter) depends on CardApiPort. Meanwhile CardDomainService implements CardApiPort without considering CardDomainService as an Adapter.
+
+# Saga Architecture
+
+Is a design pattern for coordinating a business operations across multiple services. 
+
+Taking account that transactions can't perform outside a service, a distruted transaction is necessary. Some technologies can be compatible with distributed transactions (e.g. XA transactions) but it's not the default behavior for the rest of technologies.
+
+For this the Saga pattern offer an alternative by coordinating actions and if something goes wrong executing the compensating actions.
+Two ways to implement it exist, Choreography and Orchestration.
+In both cases a middleware (e.g. Kafka) can be used to handle communication between services.
+
+- Choreography:
+The services perform local operations and inform something happened through events in the middleware. The other services will listen to events they care of in order to execute their local operations and inform if necessary through events. If something wrong happens during a local operation, a compensation procedure or rollback can be executed and an informing event is created, the other services will hear this event and execute compensating procedures.
+
+- Orchestration:
+A Saga objet will take care calling the other participant services, every participant will execute a local procedure (if an error occurs execute a compensating procedure or rollback) and inform through an event. The Saga object will listen to participant events and decides what to do next.
+
+What happen if timers, long term procedures or people actions are required to complete a distributed procedure ? In these cases a Workflow Engine can be necessary.
