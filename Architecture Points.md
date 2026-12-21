@@ -132,4 +132,9 @@ The services perform local operations and inform something happened through even
 - Orchestration:
 A Saga objet will take care calling the other participant services, every participant will execute a local procedure (if an error occurs execute a compensating procedure or rollback) and inform through an event. The Saga object will listen to participant events and decides what to do next.
 
-What happen if timers, long term procedures or people actions are required to complete a distributed procedure ? In these cases a Workflow Engine can be necessary.
+What happen if timers, long term procedures or people actions are required to complete a distributed procedure ? In these cases a Workflow Engine can be necessary.  
+A suitable solution for this is to use a bpmn workflow engine (e.g. Drools, Camunda).
+For describing processes in bpmn, different ways are available :
+- Orchestration : Describes the sequences of actions that happens inside a participant process:
+- Chroeography : Describes the messages between participants, choreography tasks are used.
+- Collaborations : Shows the interaction inside (sequence flows) and between participants (message flows).
