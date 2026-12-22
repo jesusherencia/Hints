@@ -61,6 +61,14 @@ from typeguard import typechecked
   Notes:  
   -v & -p can be used more than once within the same command  
 
+## Useful Docker file configurations
+
+- To keep the container alive if no other process keeps running the container :
+```
+...
+ENTRYPOINT ["tail", "-f", "/dev/null"]
+```
+
 ## Useful Git commands
 
 - To set config values valuable only in a local repository, use --local instead of --global (local by default) :
